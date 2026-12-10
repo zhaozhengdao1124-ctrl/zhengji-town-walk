@@ -1,0 +1,212 @@
+{
+  "legacyCommercialPhotoMaterials": [],
+  "untexturedSignPrimitives": 185,
+  "untexturedSignMeshNodes": 45,
+  "physicalSignPlacements": 613,
+  "mountedStores": 601,
+  "newlyMounted": [
+    {
+      "name": "蜜雪冰城（郑集镇文化路店）",
+      "signId": "mixue-culture",
+      "x": 46.28,
+      "y": -85.52,
+      "uid": "fd1f8bf54e6c94f62ce67bb3",
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_a67e674d4cac1975ab94ddd333b5644c.jpeg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "供销百货",
+      "signId": "supply-culture",
+      "x": 46.7,
+      "y": -81.31,
+      "uid": "dfacd4b4fab21e334d2fdffb",
+      "ref": "https://taojin-pic-bj.cdn.bcebos.com/5487324193/b9d9d50516j645a9ep0p4u0505bo0909.jpg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "蜜雪冰城（郑集镇东街店）",
+      "signId": "1073",
+      "x": 398.14,
+      "y": -84.73,
+      "uid": "ac414313acfa2bd1e011036b",
+      "ref": "https://taojin-pic-bj.cdn.bcebos.com/5487324193/47hr2q2qfq2929fuesesfofof5d5d647.jpg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "社区团购·牛奶屋（星慧百货）",
+      "signId": "east-milk-shop",
+      "x": 405.44,
+      "y": -87.39,
+      "uid": "a1f4417027e4f82432870a6a",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=95&panoid=09002800122401181138464915O&heading=199&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "成人用品无人售货",
+      "signId": "east-small-shop",
+      "x": 410.73,
+      "y": -88.66,
+      "uid": "",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=95&panoid=09002800122401181138464915O&heading=199&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "星慧百货商店",
+      "signId": "384",
+      "x": 405.87,
+      "y": -95.28,
+      "uid": "6d79c683f05ec8b1c51e510d",
+      "ref": "https://taojin-pic-bj.cdn.bcebos.com/5487324193/05052o0s09am2s0siqjqht0o0qhn4m05.jpg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "李林批发部",
+      "signId": "000",
+      "x": -607.675,
+      "y": 71.017,
+      "uid": "b530283c2dffd5898b2fb582",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401151012544735O&heading=5&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "鑫缘五金(商业街店)",
+      "signId": "001",
+      "x": -599.41,
+      "y": 71.017,
+      "uid": "43ed0f1fad33a04f31169baa",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401151013000055O&heading=5&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "汉林参大药房",
+      "signId": "002",
+      "x": -595.09,
+      "y": 71.017,
+      "uid": "d0e0626333ad167f17b54b5f",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401151013000055O&heading=5&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "辉煌家电(商业街店)",
+      "signId": "008",
+      "x": -517.34,
+      "y": 11.312,
+      "uid": "bf3f2f6eb8533e0862685844",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401151013174135O&heading=185&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "丧葬用品",
+      "signId": "019",
+      "x": -423.38,
+      "y": 6.049,
+      "uid": "6be8f4f6577ed03472210be8",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401151007551125O&heading=186&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "照相美发",
+      "signId": "034",
+      "x": -176.89,
+      "y": -26.102,
+      "uid": "6eafbaed021d9572d12dd67b",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401151015329665O&heading=188&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "张氏灰指甲·理疗",
+      "signId": "089",
+      "x": 421.571,
+      "y": -380.81,
+      "uid": "5bba14c700dd1c839703196d",
+      "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=92&panoid=09002800122401181137449845O&heading=254&pitch=2&width=960&height=540"
+    },
+    {
+      "name": "北京同仁堂(八一路店)",
+      "signId": "282",
+      "x": 243.599,
+      "y": -430.603,
+      "uid": "7a330b6d1c86c6bb17c8f68c",
+      "ref": "https://taojin-pic-bj.cdn.bcebos.com/946783631/boaoinh60635151507d5d5h7a5ao3p2o.jpg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "女王韩系女装",
+      "signId": "545",
+      "x": 37.318,
+      "y": -148.838,
+      "uid": "c59edfa82cda9d48d72ce296",
+      "ref": "https://lbsugc.cdn.bcebos.com/images/B6a27f2b1cb58ddd2f.jpeg?x-bce-process=image/crop,x_0,y_280,w_960,h_720/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "舞者",
+      "signId": "331",
+      "x": 29.877,
+      "y": -221.026,
+      "uid": "8b2f25e74e6954c2c8e33cbd",
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_40699258c3b92d83fe85860f3cd7c077.jpeg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "闺蜜",
+      "signId": "333",
+      "x": -18.376,
+      "y": -284.03,
+      "uid": "db08d4efe8505c25c41e5172",
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_14033ef868c5b36faac2ed69d53695b7.jpeg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "新日电动车(001乡道店)",
+      "signId": "355",
+      "x": 378.273,
+      "y": 265.842,
+      "uid": "4eb84aa12e15c1e95e17c3b0",
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_d7fad375a26c8027f1f986091e0061f6.jpeg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "雅迪售后",
+      "signId": "356",
+      "x": -291.167,
+      "y": 278.89,
+      "uid": "77984bfcae1521acb320a879",
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_13ce8a6852d3099e7ca4c840a160969d.jpeg?x-bce-process=image/crop,x_0,y_280,w_960,h_720/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "头等大事理发工作室",
+      "signId": "380",
+      "x": 8.928,
+      "y": -462.822,
+      "uid": "42ab51a3bfe3450d1c3894d6",
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_d18c0d704d6066a9255357a4ed1a9fdc.jpeg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
+    },
+    {
+      "name": "搜索欧韩馆",
+      "signId": "548",
+      "x": 36.949,
+      "y": -152.402,
+      "uid": "cc4facdc4578eec5c91b9529",
+      "ref": "https://lbsugc.cdn.bcebos.com/images/B6584ef18311b516726.jpeg?x-bce-process=image/crop,x_0,y_280,w_960,h_720/resize,m_fixed,w_960,h_720/quality,q_80"
+    }
+  ],
+  "heldForVerification": [
+    {
+      "name": "中国联通(徐州市铜山区郑集店)",
+      "signId": "6157"
+    },
+    {
+      "name": "郭记早点(环镇东路店)",
+      "signId": "6129"
+    },
+    {
+      "name": "明仁眼镜(文化路店)",
+      "signId": "6178"
+    }
+  ],
+  "mapOnlyRecords": 256,
+  "mixue": [
+    {
+      "name": "蜜雪冰城（郑集镇文化路店）",
+      "signId": "mixue-culture",
+      "addr": "文化路中段178号",
+      "x": 46.28,
+      "y": -85.52,
+      "ref": "https://poi-pic-gz.cdn.bcebos.com/pic_a67e674d4cac1975ab94ddd333b5644c.jpeg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80",
+      "poiRef": "https://map.baidu.com/mobile/webapp/place/detail/qt=ninf&uid=fd1f8bf54e6c94f62ce67bb3/vt=map"
+    },
+    {
+      "name": "蜜雪冰城（郑集镇东街店）",
+      "signId": "1073",
+      "addr": "郑东村东集5队596号",
+      "x": 398.14,
+      "y": -84.73,
+      "ref": "https://taojin-pic-bj.cdn.bcebos.com/5487324193/47hr2q2qfq2929fuesesfofof5d5d647.jpg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80",
+      "poiRef": "https://map.baidu.com/mobile/webapp/place/detail/qt=ninf&uid=ac414313acfa2bd1e011036b/vt=map"
+    }
+  ]
+}

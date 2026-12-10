@@ -1,0 +1,261 @@
+{
+  "nearPlaneDistanceMeters": 0.7,
+  "physicalPlacementsTestedPerAngle": 613,
+  "marketSigns": 601,
+  "scope": "定向检查牌面前 0.7 米内实体三角面。街道远处遮挡随视点而变。",
+  "angleReports": [
+    {
+      "degrees": 0,
+      "mounted": 613,
+      "blockedNearPlane": [
+        {
+          "signId": "pano26",
+          "shop": "保随扎纸",
+          "coverage": 0.034,
+          "maxDepth": 0.606,
+          "surfaces": [
+            {
+              "mesh": "郑集｜实拍复核门脸｜花圈寿衣",
+              "material": "mixueIvory",
+              "pixels": 25,
+              "d": 0.606,
+              "classification": "其他构件"
+            }
+          ],
+          "centerCoverage": 0.043,
+          "rows": []
+        },
+        {
+          "signId": "round_chicken",
+          "shop": "正新鸡排·炸鸡汉堡(郑集实小店)",
+          "coverage": 0.034,
+          "maxDepth": 0.561,
+          "surfaces": [
+            {
+              "mesh": "商业街｜电杆与架空线",
+              "material": "utilitygrey",
+              "pixels": 25,
+              "d": 0.561,
+              "classification": "独立物件"
+            }
+          ],
+          "centerCoverage": 0.043,
+          "rows": []
+        },
+        {
+          "signId": "124",
+          "shop": "新境界(商业街店)",
+          "coverage": 0.065,
+          "maxDepth": 0.16,
+          "surfaces": [
+            {
+              "mesh": "街道｜行道树",
+              "material": "fol1",
+              "pixels": 47,
+              "d": 0.16,
+              "classification": "独立物件"
+            }
+          ],
+          "centerCoverage": 0.013,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "degrees": -25,
+      "mounted": 613,
+      "blockedNearPlane": [
+        {
+          "signId": "pano26",
+          "shop": "保随扎纸",
+          "coverage": 0.034,
+          "maxDepth": 0.037,
+          "surfaces": [
+            {
+              "mesh": "郑集｜实拍复核门脸｜花圈寿衣",
+              "material": "mixueIvory",
+              "pixels": 25,
+              "d": 0.037,
+              "classification": "其他构件"
+            }
+          ],
+          "centerCoverage": 0.043,
+          "rows": []
+        },
+        {
+          "signId": "round_chicken",
+          "shop": "正新鸡排·炸鸡汉堡(郑集实小店)",
+          "coverage": 0.034,
+          "maxDepth": 0.575,
+          "surfaces": [
+            {
+              "mesh": "商业街｜电杆与架空线",
+              "material": "utilitygrey",
+              "pixels": 25,
+              "d": 0.575,
+              "classification": "独立物件"
+            }
+          ],
+          "centerCoverage": 0.043,
+          "rows": []
+        },
+        {
+          "signId": "010",
+          "shop": "京东家电",
+          "coverage": 0.034,
+          "maxDepth": 0.206,
+          "surfaces": [
+            {
+              "mesh": "街区｜北西",
+              "material": "drain",
+              "pixels": 24,
+              "d": 0.193,
+              "classification": "其他构件"
+            },
+            {
+              "mesh": "街区｜北西",
+              "material": "bars",
+              "pixels": 1,
+              "d": 0.206,
+              "classification": "其他构件"
+            }
+          ],
+          "centerCoverage": 0.043,
+          "rows": []
+        },
+        {
+          "signId": "124",
+          "shop": "新境界(商业街店)",
+          "coverage": 0.063,
+          "maxDepth": 0.159,
+          "surfaces": [
+            {
+              "mesh": "街道｜行道树",
+              "material": "fol1",
+              "pixels": 46,
+              "d": 0.159,
+              "classification": "独立物件"
+            }
+          ],
+          "centerCoverage": 0.013,
+          "rows": []
+        },
+        {
+          "signId": "1059",
+          "shop": "义乌小商品城",
+          "coverage": 0.052,
+          "maxDepth": 0.528,
+          "surfaces": [
+            {
+              "mesh": "街区｜南东",
+              "material": "rendercream",
+              "pixels": 38,
+              "d": 0.528,
+              "classification": "墙体"
+            }
+          ],
+          "centerCoverage": 0.0,
+          "rows": []
+        },
+        {
+          "signId": "front35",
+          "shop": "兄弟散打",
+          "coverage": 0.034,
+          "maxDepth": 0.497,
+          "surfaces": [
+            {
+              "mesh": "环镇北路｜兄弟散打二层沿街排楼",
+              "material": "shopPillar",
+              "pixels": 25,
+              "d": 0.497,
+              "classification": "其他构件"
+            }
+          ],
+          "centerCoverage": 0.0,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "degrees": 25,
+      "mounted": 613,
+      "blockedNearPlane": [
+        {
+          "signId": "pano26",
+          "shop": "保随扎纸",
+          "coverage": 0.069,
+          "maxDepth": 0.472,
+          "surfaces": [
+            {
+              "mesh": "郑集｜实拍复核门脸｜花圈寿衣",
+              "material": "mixueIvory",
+              "pixels": 50,
+              "d": 0.472,
+              "classification": "其他构件"
+            }
+          ],
+          "centerCoverage": 0.087,
+          "rows": []
+        },
+        {
+          "signId": "round_chicken",
+          "shop": "正新鸡排·炸鸡汉堡(郑集实小店)",
+          "coverage": 0.069,
+          "maxDepth": 0.575,
+          "surfaces": [
+            {
+              "mesh": "商业街｜电杆与架空线",
+              "material": "utilitygrey",
+              "pixels": 50,
+              "d": 0.575,
+              "classification": "独立物件"
+            }
+          ],
+          "centerCoverage": 0.087,
+          "rows": []
+        },
+        {
+          "signId": "010",
+          "shop": "京东家电",
+          "coverage": 0.034,
+          "maxDepth": 0.198,
+          "surfaces": [
+            {
+              "mesh": "街区｜北西",
+              "material": "drain",
+              "pixels": 24,
+              "d": 0.19,
+              "classification": "其他构件"
+            },
+            {
+              "mesh": "街区｜北西",
+              "material": "bars",
+              "pixels": 1,
+              "d": 0.198,
+              "classification": "其他构件"
+            }
+          ],
+          "centerCoverage": 0.043,
+          "rows": []
+        },
+        {
+          "signId": "124",
+          "shop": "新境界(商业街店)",
+          "coverage": 0.062,
+          "maxDepth": 0.16,
+          "surfaces": [
+            {
+              "mesh": "街道｜行道树",
+              "material": "fol1",
+              "pixels": 45,
+              "d": 0.16,
+              "classification": "独立物件"
+            }
+          ],
+          "centerCoverage": 0.01,
+          "rows": []
+        }
+      ]
+    }
+  ]
+}
