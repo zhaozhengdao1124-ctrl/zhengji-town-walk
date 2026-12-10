@@ -1,4 +1,4 @@
-# 郑集镇漫游 · 镇中心烟火版
+# 郑集镇漫游
 
 从圆盘道北口进入，步行或骑行探索以瑞幸咖啡为中心、半径约 1,200 米的郑集镇。可在网页内调整时刻和天气。按 **B** 切换自行车，按 **G** 切换电动车；电动车 **W** 加油，**A / D** 转向，**S / 空格** 刹车。
 
@@ -10,8 +10,9 @@
 - 地表参考 Copernicus Sentinel-2 数据，店面与街景参考百度地图地点页及街景。路边陈设、人车活动与天气为场景模拟。
 - [Three.js 许可](./LICENSE.txt) · [Microsoft Rocketbox 人物资产许可](./Rocketbox-LICENSE.txt)
 
-## 实体店招
 
-目前有 600 家门店挂有实体店招。牌板、文字和标志按可辨照片制成几何，原照仅用于核对资料。实体店招的材质不使用纹理，模型牌面按正向和左右 25 度检查近处建筑遮挡。通过「查找店铺」选择门店可从近看机位入场。
+## 店招与沿街门面
 
-[实机对照](./solid-signs-proof.jpg) · [商户逐店台账](./merchant-inventory.csv) · [模型几何审计](./sign-geometry-audit.json) · [三向遮挡核验](./sign-legibility-audit.json) · [电动车实机](./electric-scooter-proof.jpg)
+已复核 612 处实体牌，其中 481 处用实拍可辨文字，128 处按经核对的商户名称排版，3 处原字样待核。牌板、文字和图案用三维几何呈现。确认过的门面保留实拍依据，其余按本地类型和尺度重建。
+
+[店招核对与点位](./signs.html) · [实机画面](./solid-signs-proof.jpg) · [逐店核对表](./merchant-inventory.csv) · [模型验收](./sign-geometry-audit.json)
