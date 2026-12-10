@@ -1,30 +1,13 @@
 {
   "nearPlaneDistanceMeters": 0.7,
-  "physicalPlacementsTestedPerAngle": 613,
-  "marketSigns": 601,
+  "physicalPlacementsTestedPerAngle": 612,
+  "marketSigns": 600,
   "scope": "定向检查牌面前 0.7 米内实体三角面。街道远处遮挡随视点而变。",
   "angleReports": [
     {
       "degrees": 0,
-      "mounted": 613,
+      "mounted": 612,
       "blockedNearPlane": [
-        {
-          "signId": "pano26",
-          "shop": "保随扎纸",
-          "coverage": 0.034,
-          "maxDepth": 0.606,
-          "surfaces": [
-            {
-              "mesh": "郑集｜实拍复核门脸｜花圈寿衣",
-              "material": "mixueIvory",
-              "pixels": 25,
-              "d": 0.606,
-              "classification": "其他构件"
-            }
-          ],
-          "centerCoverage": 0.043,
-          "rows": []
-        },
         {
           "signId": "round_chicken",
           "shop": "正新鸡排·炸鸡汉堡(郑集实小店)",
@@ -63,25 +46,8 @@
     },
     {
       "degrees": -25,
-      "mounted": 613,
+      "mounted": 612,
       "blockedNearPlane": [
-        {
-          "signId": "pano26",
-          "shop": "保随扎纸",
-          "coverage": 0.034,
-          "maxDepth": 0.037,
-          "surfaces": [
-            {
-              "mesh": "郑集｜实拍复核门脸｜花圈寿衣",
-              "material": "mixueIvory",
-              "pixels": 25,
-              "d": 0.037,
-              "classification": "其他构件"
-            }
-          ],
-          "centerCoverage": 0.043,
-          "rows": []
-        },
         {
           "signId": "round_chicken",
           "shop": "正新鸡排·炸鸡汉堡(郑集实小店)",
@@ -178,25 +144,8 @@
     },
     {
       "degrees": 25,
-      "mounted": 613,
+      "mounted": 612,
       "blockedNearPlane": [
-        {
-          "signId": "pano26",
-          "shop": "保随扎纸",
-          "coverage": 0.069,
-          "maxDepth": 0.472,
-          "surfaces": [
-            {
-              "mesh": "郑集｜实拍复核门脸｜花圈寿衣",
-              "material": "mixueIvory",
-              "pixels": 50,
-              "d": 0.472,
-              "classification": "其他构件"
-            }
-          ],
-          "centerCoverage": 0.087,
-          "rows": []
-        },
         {
           "signId": "round_chicken",
           "shop": "正新鸡排·炸鸡汉堡(郑集实小店)",

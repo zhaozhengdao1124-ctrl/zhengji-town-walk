@@ -2,8 +2,8 @@
   "legacyCommercialPhotoMaterials": [],
   "untexturedSignPrimitives": 185,
   "untexturedSignMeshNodes": 45,
-  "physicalSignPlacements": 613,
-  "mountedStores": 601,
+  "physicalSignPlacements": 612,
+  "mountedStores": 600,
   "newlyMounted": [
     {
       "name": "蜜雪冰城（郑集镇文化路店）",
@@ -44,14 +44,6 @@
       "y": -88.66,
       "uid": "",
       "ref": "https://mapsv0.bdimg.com/?qt=pr3d&fovy=56&quality=95&panoid=09002800122401181138464915O&heading=199&pitch=2&width=960&height=540"
-    },
-    {
-      "name": "星慧百货商店",
-      "signId": "384",
-      "x": 405.87,
-      "y": -95.28,
-      "uid": "6d79c683f05ec8b1c51e510d",
-      "ref": "https://taojin-pic-bj.cdn.bcebos.com/5487324193/05052o0s09am2s0siqjqht0o0qhn4m05.jpg?x-bce-process=image/crop,x_0,y_315,w_1080,h_810/resize,m_fixed,w_960,h_720/quality,q_80"
     },
     {
       "name": "李林批发部",
