@@ -579,6 +579,9 @@ function openLiDeskView(query) {
 }
 
 function installWorldSection(part,env){
+ const oldCars=[];
+ part.traverse(o=>{if(o.name.startsWith('MODULE_街边轿车'))oldCars.push(o)});
+ for(const o of oldCars)o.removeFromParent();
  practiceNet.registerSection(part);
  part.traverse(o=>{registerLiOwnerPart(o);if(!o.isMesh)return;for(const m of [].concat(o.material||[])){updateStreetMaterial(m,env);registerTownAtmosphereMaterial(m,o);configureLiWorkstationMaterial(m);
  for(const texture of [m.map,m.normalMap,m.roughnessMap])if(texture)texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}
@@ -765,7 +768,8 @@ function choose(id){delete $('#see-school').dataset.visited;resetTravel();dropPi
 let repeated=[],lastCull='';
 function chooseDetail(){
   const orbit=mode==='orbit',watch=cam.position,angle=orbit?0:yaw;
-  const id=[mode,Math.round(watch.x/8),Math.round(watch.z/8),Math.round(watch.y/12),Math.round(angle/.25)].join('/');
+  const rearView=Boolean(scooterCockpit?.visible);
+  const id=[mode,rearView,Math.round(watch.x/8),Math.round(watch.z/8),Math.round(watch.y/12),Math.round(angle/.25)].join('/');
   if(lastCull===id)return;lastCull=id;
   const sx=Math.sin(angle),sz=-Math.cos(angle);
   for(const part of repeated){
@@ -785,7 +789,8 @@ function chooseDetail(){
     let count=0;const cutoff2=cutoff*cutoff,buf=o.instanceMatrix.array;
     for(let i=0;i<part.full;i++){
       const x=part.worldXZ[2*i]-watch.x,z=part.worldXZ[2*i+1]-watch.z,sq=x*x+z*z,depth=x*sx+z*sz;
-      if(sq>cutoff2||depth< -17||(sq>50*50&&depth<Math.sqrt(sq)*.22))continue;
+      if(sq>cutoff2)continue;
+      if(!(rearView&&sq<scooterMirrorDetailRange**2)&&(depth< -17||(sq>50*50&&depth<Math.sqrt(sq)*.22)))continue;
       const from=i*16,to=count++*16;for(let k=0;k<16;k++)buf[to+k]=part.matrix[from+k];
     }
     o.count=count;part.filtered=true;o.instanceMatrix.needsUpdate=true;o.visible=count>0;o.castShadow=o.visible&&d<64&&!part.trim;
@@ -1704,12 +1709,12 @@ function makeBusyErrands(T, {
     shadows.count=shadowCount;shadows.instanceMatrix.needsUpdate=true;
     for(const wheel of wheels.values())wheel.instanceMatrix.needsUpdate=true;
   }
-  function isBlocking(x,z,pad=.34){
+  function isBlocking(x,z,pad=.34,from){
     for(const trip of instances){
       if(trip.hidden||Math.abs(x-trip.x)>1.8||Math.abs(z-trip.z)>1.8)continue;
-      const a=x-trip.x,b=z-trip.z,s=Math.sin(trip.heading),c=Math.cos(trip.heading);
-      if(Math.abs(a*s+b*c)<(trip.kind==='delivery'?1.12:1.01)+pad
-        &&Math.abs(a*c-b*s)<(trip.kind==='delivery'?.51:.34)+pad)return true;
+      const s=Math.sin(trip.heading),c=Math.cos(trip.heading);
+      if(vehicleBlocksMove(x,z,from,trip.x,trip.z,s,c,
+        (trip.kind==='delivery'?1.12:1.01)+pad,(trip.kind==='delivery'?.51:.34)+pad))return true;
     }
     return false;
   }
@@ -1781,8 +1786,21 @@ function samplePath(track,d,agent,reverse=false) {
 const lanes=streets.lanes.map(l=>({line:makeTrack(l.p),speed:l.speed,turn:l.turn.map(t=>({to:t.to,line:makeTrack(t.p)}))}));
 const pavements=streets.walks.map(w=>({...makeTrack(w.p),local:w.local}));
 const cars=[],people=[];
+const trafficMix=['family-sedan','hatchback','suv','family-sedan','estate-car','family-minivan',
+  'hatchback','family-sedan','suv','delivery-van','family-sedan','hatchback','estate-car'];
+const parkingMix=['family-sedan','compact-pickup','hatchback','suv','family-minivan',
+  'family-sedan','estate-car','delivery-van','hatchback'];
+const parkedCars=[];
+for(const [id,[x,z,u,v]] of streets.parked.entries()){
+  const model=parkingMix[id%parkingMix.length];
+  const pickupNearby=model==='compact-pickup'&&parkedCars.some(c=>c.kind===model&&Math.hypot(c.x-x,c.z-z)<75);
+  parkedCars.push({x,z,id,heading:Math.atan2(u,v),kind:pickupNearby?'estate-car':model,travel:0,parked:true});
+}
+const streetCarFleets=[cars,parkedCars];
 function addCar(lane,at) {
-  const car={lane,d:at,track:lanes[lane].line,turn:null,v:0,cruise:between(.80,1.08),kind:cars.length%3,id:cars.length,x:0,z:0,heading:0};
+  const id=cars.length;
+  const car={lane,d:at,track:lanes[lane].line,turn:null,v:0,cruise:between(.80,1.08),
+    kind:trafficMix[id%trafficMix.length],id,x:0,z:0,heading:0,travel:at};
   samplePath(car.track,at,car);
   if(cars.some(a=>Math.hypot(a.x-car.x,a.z-car.z)<7))return;
   car.v=lanes[lane].speed*.76;cars.push(car);
@@ -1910,6 +1928,7 @@ const schoolCross=makeTrack([[-28.9,614.1],[-26.7,614.3],[-11.3,615.7],[-9.1,615
 const crossingPeople=[addPerson(schoolCross,.3,{dir:1,pause:3,crossing:true}),addPerson(schoolCross,schoolCross.length-.2,{dir:-1,pause:19,crossing:true})];
 function travelCar(car,dist) {
   car.d+=dist;
+  car.travel+=dist;
   while(car.d>car.track.length){
     car.d-=car.track.length;
     if(car.turn){car.lane=car.turn.to;car.track=lanes[car.lane].line;car.turn=null}
@@ -2603,31 +2622,42 @@ function updateStreet(dt) {
     p.face+=wrapAngle(p.heading-p.face)*Math.min(1,dt*5.8);
   }
 }
-let batches=[],carBatches=[],blobs,drawCounts={people:0,cars:0};
+let batches=[],blobs,drawCounts={people:0,cars:0};
+const carBatches=new Map();
 const actorMatrix=new T.Object3D(),actorColor=new T.Color();
 function instanceAt(mesh,i,x,y,z,yaw,h=1,w=h,depth=w){
   actorMatrix.position.set(x,y,z);actorMatrix.rotation.set(0,yaw,0);actorMatrix.scale.set(w,h,depth);actorMatrix.updateMatrix();mesh.setMatrixAt(i,actorMatrix.matrix);
 }
 function streetShadows(){
   const c=document.createElement('canvas');c.width=c.height=48;const ctx=c.getContext('2d');const g=ctx.createRadialGradient(24,24,2,24,24,23);g.addColorStop(0,'rgba(38,30,22,.51)');g.addColorStop(.52,'rgba(50,40,32,.34)');g.addColorStop(1,'rgba(50,40,32,0)');ctx.fillStyle=g;ctx.fillRect(0,0,48,48);
-  const plane=new T.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);blobs=new T.InstancedMesh(plane,new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),people.length+cars.length);blobs.frustumCulled=false;blobs.count=0;scene.add(blobs);
+  const plane=new T.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);blobs=new T.InstancedMesh(plane,new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),people.length+cars.length+parkedCars.length);blobs.frustumCulled=false;blobs.count=0;scene.add(blobs);
 }
-async function buildCarBatches(gltf){
-  const index=gltf.parser.json.meshes.findIndex(m=>m.name==='MODULE_街边轿车0');
-  for(let k=0;k<3;k++){
-    const src=await gltf.parser.getDependency('mesh',index+k);
-    const pos=[],nor=[],colors=[],movingLamp=[];
-    src.traverse(o=>{
-      if(!o.isMesh)return;const g=o.geometry,attr=g.attributes.position,norm=g.attributes.normal,ix=g.index,color=o.material.color;
-      const lamp=o.material.name==='light'?2:o.material.name==='rearLamp'?1:0;
-      for(let j=0;j<(ix?ix.count:attr.count);j++){const n=ix?ix.getX(j):j;pos.push(attr.getX(n),attr.getY(n),attr.getZ(n));nor.push(norm.getX(n),norm.getY(n),norm.getZ(n));colors.push(color.r,color.g,color.b);movingLamp.push(lamp)}
-    });
-    const g=new T.BufferGeometry();for(const [n,v] of [['position',pos],['normal',nor],['color',colors]])g.setAttribute(n,new T.Float32BufferAttribute(v,3));
-    g.setAttribute('movingLamp',new T.Float32BufferAttribute(movingLamp,1));
-    const movingVehicleMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.43,metalness:.11});
-    townNight.registerMovingCar(movingVehicleMaterial);
-    const mesh=new T.InstancedMesh(g,movingVehicleMaterial,cars.length);mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=true;scene.add(mesh);carBatches.push(mesh);
+const carPaints=[0xc4c8c5,0xe2e1db,0x303439,0x365669,0x782e31,0x858581,0x454f48];
+const vehicleAssets='./vehicles-v1/street-vehicles.glb.gz';
+async function buildCarBatches(environment){
+  const response=await fetch(vehicleAssets);
+  if(!response.ok||!response.body)throw Error('街道新车模加载失败 '+response.status);
+  const bytes=response.headers.get('content-encoding')?.includes('gzip')?await response.arrayBuffer():
+    await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const {scene:models}=await new GLTFLoader().parseAsync(bytes,'');
+  const material=new T.MeshStandardMaterial({vertexColors:true,envMap:environment,envMapIntensity:.52});
+  townNight.registerMovingCar(material);
+  for(const model of models.children){
+    const capacity=cars.filter(c=>c.kind===model.name).length+parkedCars.filter(c=>c.kind===model.name).length;
+    if(!capacity)continue;
+    const geometry=model.geometry;
+    const motion=new T.InstancedBufferAttribute(new Float32Array(capacity*2),2).setUsage(T.DynamicDrawUsage);
+    geometry.setAttribute('vehicleMotion',motion);
+    const mesh=new T.InstancedMesh(geometry,material,capacity);
+    mesh.name='街道车辆｜'+model.name;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.setColorAt(0,actorColor.setHex(0xffffff));
+    mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+    mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=true;
+    scene.add(mesh);
+    carBatches.set(model.name,{mesh,motion,width:model.userData.width,length:model.userData.length});
   }
+  for(const kind of new Set([...trafficMix,...parkingMix]))if(!carBatches.has(kind))throw Error('缺少街道车型 '+kind);
 }
 // Build company-provided Rocketbox poses with the town's existing GPU pose-table shader.
 const ROCKET_MANIFEST = "rocketbox-v1/roster-839f18f45d.json";
@@ -2872,10 +2902,17 @@ async function unpackPeople() {
 function drawStreet(){
   if(!blobs)return;let bags=0,cups=0;
   if(outfitUmbrellas)outfitUmbrellas.count=0;
-  let shadows=0;const who=new Map(),which=[0,0,0],far=mode==='orbit'?Math.min(190,dist*1.2)**2:170*170,focusX=mode==='orbit'?panX:eye.x,focusZ=mode==='orbit'?panZ:eye.z;
+  let shadows=0,visibleCars=0;
+  const who=new Map(),far=mode==='orbit'?Math.min(190,dist*1.2)**2:170*170,focusX=mode==='orbit'?panX:eye.x,focusZ=mode==='orbit'?panZ:eye.z;
   const fx=Math.sin(yaw),fz=-Math.cos(yaw);
   rocketRoster.update(focusX,focusZ,fx,fz);
-  const outside=(x,z)=>{if(mode==='orbit')return dist>380;const dx=x-eye.x,dz=z-eye.z;return dx*fx+dz*fz < .45*Math.hypot(dx,dz)-6};
+  const rearView=scooterCockpit?.visible;
+  const outside=(x,z)=>{
+    if(mode==='orbit')return dist>380;
+    const dx=x-eye.x,dz=z-eye.z,distance=Math.hypot(dx,dz);
+    if(rearView&&distance<scooterMirrorDetailRange)return false;
+    return dx*fx+dz*fz < .45*distance-6;
+  };
   for(const p of people){
     if(p.townHidden||outside(p.x,p.z)||(p.x-focusX)**2+(p.z-focusZ)**2>far)continue;
     const b=rocketRoster.chooseBatch(p);
@@ -2901,10 +2938,19 @@ function drawStreet(){
     }
     const ground=pedestrianGroundY(p)+.012;instanceAt(blobs,shadows++,p.x,ground,p.z,p.face,1,.84,1.05);
   }
-  for(const c of cars){
-    if(outside(c.x,c.z)||(c.x-focusX)**2+(c.z-focusZ)**2>far*2||!carBatches[c.kind])continue;
-    instanceAt(carBatches[c.kind],which[c.kind]++,c.x,.116,c.z,c.heading-Math.PI/2);
-    instanceAt(blobs,shadows++,c.x,.137,c.z,c.heading,1,2.65,4.95);
+  for(const {mesh} of carBatches.values())mesh.count=0;
+  for(const fleet of streetCarFleets)for(const c of fleet){
+    if((!c.parked||mode!=='orbit')&&(outside(c.x,c.z)||(c.x-focusX)**2+(c.z-focusZ)**2>far*2))continue;
+    const batch=carBatches.get(c.kind);
+    if(!batch)continue;
+    const {mesh,motion,width,length}=batch,i=mesh.count++;
+    const ground=c.parked?Math.max(.116,roundHeight(c.x,c.z)):.116;
+    instanceAt(mesh,i,c.x,ground,c.z,c.heading);
+    const paint=c.kind==='delivery-van'?0xe2e2db:carPaints[(c.id*5+(c.parked?3:0))%carPaints.length];
+    mesh.setColorAt(i,actorColor.setHex(paint));
+    motion.setXY(i,c.travel,c.parked?0:1);
+    instanceAt(blobs,shadows++,c.x,ground+.013,c.z,c.heading,1,width*1.30,length*1.08);
+    visibleCars++;
   }
   for(const [parts,count] of [[bagParts,bags],[cupParts,cups]])for(const obj of parts){obj.count=count;obj.instanceMatrix.needsUpdate=true}
   blobs.count=shadows;blobs.instanceMatrix.needsUpdate=true;
@@ -2917,8 +2963,10 @@ function drawStreet(){
     if(count){b.mesh.instanceMatrix.needsUpdate=true;b.anim.needsUpdate=true;b.outfits.needsUpdate=true;}
     b.mesh.count=count;
   }
-  carBatches.forEach((b,i)=>{b.count=which[i];b.instanceMatrix.needsUpdate=true});
-  drawCounts={people:[...who.values()].reduce((a,b)=>a+b,0),cars:which.reduce((a,b)=>a+b,0)};
+  for(const {mesh,motion} of carBatches.values())if(mesh.count){
+    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;motion.needsUpdate=true;
+  }
+  drawCounts={people:[...who.values()].reduce((a,b)=>a+b,0),cars:visibleCars};
 }
 
 // Travel modes share the 800 m boundary and the town's existing collision footprints.
@@ -2930,6 +2978,11 @@ function makePlayerScooter(T, scene, environment) {
   const mount = new T.Group();
   const steering = new T.Group();
   const body = new T.Group();
+  const mirrorViews=[];
+  const rearCamera=new T.PerspectiveCamera(46,2.05,.08,160);
+  const viewer=new T.Vector3(),mirrorPoint=new T.Vector3(),reflection=new T.Vector3(),normal=new T.Vector3();
+  const orientation=new T.Quaternion();
+  let nextMirror=0,mirrorFrame=0;
   mount.name = '第一人称｜电动车';
   steering.position.set(0, -.44, -.71);
   mount.add(body, steering);
@@ -2942,8 +2995,6 @@ function makePlayerScooter(T, scene, environment) {
   const paint = new T.MeshPhysicalMaterial({color: 0x687a6b, roughness: .41, metalness: .25,
     clearcoat: .34, clearcoatRoughness: .39, envMap: environment, envMapIntensity: .51});
   const seams = new T.MeshStandardMaterial({color: 0x434d42, roughness: .68});
-  const mirror = new T.MeshStandardMaterial({color: 0xa9b6b8, roughness: .22, metalness: .88,
-    envMap: environment, envMapIntensity: .85});
   const boot = new T.MeshStandardMaterial({color: 0x414840, roughness: .79});
   const red = new T.MeshStandardMaterial({color: 0xa34d41, roughness: .57});
   const ivory = new T.MeshStandardMaterial({color: 0xe2dac2, roughness: .67});
@@ -3069,14 +3120,19 @@ function makePlayerScooter(T, scene, environment) {
     cable(steering,[[side*.220,.053,.031],[side*.173,.011,.082],
       [side*.099,-.087,.088],[side*.038,-.151,.002]],.0037,rubber);
     tube(steering,[side*.211,.076,.023],[side*.250,.201,-.007],.010,metal);
-    tube(steering,[side*.249,.200,-.006],[side*.412,.310,-.059],.009,metal,.0075);
-    tube(steering,[side*.399,.302,-.053],[side*.449,.328,-.069],.010,trim);
-    const cap = panel(steering,rounded(.167,.091,.037),.012,trim,
-      side*.414,.309,-.061,.008);
-    cap.rotation.set(-.103,-side*.35,side*.12);
-    const silver=add(steering,shapeDisplay(rounded(.152,.076,.032),.152,.076),mirror,
-      side*.414,.309,-.041);
-    silver.rotation.copy(cap.rotation);
+    tube(steering,[side*.249,.200,-.006],[side*.391,.270,-.070],.009,metal,.0075);
+    tube(steering,[side*.391,.270,-.070],[side*.408,.289,-.080],.010,trim);
+    const housing=new T.Group();
+    housing.position.set(side*.414,.309,-.061);
+    housing.rotation.set(-.035,-side*.15,side*.12);
+    steering.add(housing);
+    panel(housing,rounded(.181,.098,.038),.012,trim,0,0,0,.008);
+    const glass=shapeDisplay(rounded(.168,.082,.034),.168,.082);
+    const uv=glass.getAttribute('uv');
+    // A rear-facing camera looks right where the rider looks left. Flip its image in the glass.
+    for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));
+    const silver=add(housing,glass,new T.MeshBasicMaterial({color:0x89989e}),0,0,.023);
+    mirrorViews.push({silver,target:null});
   }
 
   const meters=new T.Group();
@@ -3116,21 +3172,66 @@ function makePlayerScooter(T, scene, environment) {
   drawInstrument(0,false);
   mount.visible=false;
   scene.add(mount);
+
+  function drawRearView(renderer,camera,lowQuality){
+    if(!mount.visible)return;
+    const now=performance.now();
+    if(now<nextMirror)return;
+    nextMirror=now+(lowQuality?90:54);
+    // Alternate sides to keep the live view within one additional scene pass per frame.
+    const view=mirrorViews[mirrorFrame++%mirrorViews.length];
+    if(!view.target){
+      const width=lowQuality?224:320;
+      view.target=new T.WebGLRenderTarget(width,Math.round(width/rearCamera.aspect));
+    }
+    camera.getWorldPosition(viewer);
+    view.silver.getWorldPosition(mirrorPoint);
+    view.silver.getWorldQuaternion(orientation);
+    normal.set(0,0,1).applyQuaternion(orientation);
+    reflection.subVectors(mirrorPoint,viewer).normalize().reflect(normal);
+    rearCamera.position.copy(mirrorPoint);
+    rearCamera.lookAt(reflection.add(mirrorPoint));
+
+    const previousTarget=renderer.getRenderTarget();
+    const shadowUpdate=renderer.shadowMap.needsUpdate;
+    mount.visible=false;
+    renderer.shadowMap.needsUpdate=false;
+    try{
+      renderer.setRenderTarget(view.target);
+      renderer.render(scene,rearCamera);
+    }finally{
+      renderer.setRenderTarget(previousTarget);
+      renderer.shadowMap.needsUpdate=shadowUpdate;
+      mount.visible=true;
+    }
+    if(!view.silver.material.map){
+      view.silver.material.map=view.target.texture;
+      view.silver.material.color.setHex(0xe2e8e9);
+      view.silver.material.needsUpdate=true;
+    }
+  }
+
   return {
     get visible(){return mount.visible;},
-    set visible(value){mount.visible=value;},
+    set visible(value){
+      if(value&&!mount.visible)nextMirror=0;
+      mount.visible=value;
+    },
+    drawRearView,
     pose({eye,yaw,lean,turn,travel,speed,brake,reduced}){
       mount.position.copy(eye);
       mount.rotation.set(0,-yaw,reduced?0:lean*.45,'YXZ');
       steering.rotation.y=-turn*.82;
-      steering.position.y=-.44+(reduced?0:.007*Math.sin(travel*7)*(speed/7));
+      const vibration=reduced?0:.0024*Math.sin(travel*2.6)*Math.min(1,speed/4);
+      steering.position.y=-.44+vibration;
       drawInstrument(speed,brake);
     },
   };
 }
 
-const scooterMaxSpeed = 25/3.6;
+const scooterMaxSpeed = 45/3.6;
 const scooterEyeHeight = 1.49;
+const scooterMirrorDetailRange = 85;
 const scooterQuietMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let rideKind = 'bicycle';
 let scooterCockpit = null;
@@ -3142,18 +3243,18 @@ function travelHints(){
   const electric=riding&&rideKind==='scooter';
   const touch=matchMedia('(pointer:coarse)').matches;
   if(touch){
-    $('#hint').textContent=electric?'按住 ↑ 加油 · ← → 转向 · ↓ 刹车':
-      riding?'按住 ↑ 蹬车 · ← → 转向 · ↓ 刹车':'方向键步行 · 拖动画面环顾';
+    $('#hint').textContent=electric?'按住 ↑ 加油 · ← → 转向 · ↓ 刹车，停稳后退':
+      riding?'按住 ↑ 蹬车 · ← → 转向 · ↓ 刹车，停稳后退':'方向键步行 · 拖动画面环顾';
   }else{
-    $('#hint').textContent=electric?'W 加油 · A / D 转向 · S 或空格刹车 · G 下车':
-      riding?'W 蹬车 · A / D 转向 · S 或空格刹车 · B 下车':
+    $('#hint').textContent=electric?'W 加油 · A / D 转向 · S 刹车，停稳后退 · 空格刹停 · G 下车':
+      riding?'W 蹬车 · A / D 转向 · S 刹车，停稳后退 · 空格刹停 · B 下车':
         'WASD 移动 · 拖动环顾 · B 自行车 · G 电动车';
   }
 }
 function poseScooter(brake=false){
   if(!scooterCockpit?.visible)return;
   scooterCockpit.pose({
-    eye,yaw:bikeYaw,lean:bikeLean,turn:wheelAngle,travel:bikeBob,speed:bikeSpeed,brake,
+    eye,yaw:bikeYaw,lean:bikeLean,turn:wheelAngle,travel:bikeBob,speed:Math.abs(bikeSpeed),brake,
     reduced:scooterQuietMotion.matches,
   });
 }
@@ -3179,9 +3280,9 @@ function syncRide(){
     scooterCockpit.visible=electric;
     poseScooter();
   }
-  if(riding)$('#speed').textContent=Math.round(bikeSpeed*3.6)+' km/h';
+  if(riding)updateMountedHUD();
   $('#pad [data-key="w"]').setAttribute('aria-label',electric?'油门':pedal?'蹬车':'前进');
-  $('#pad [data-key="s"]').setAttribute('aria-label',riding?'刹车':'后退');
+  $('#pad [data-key="s"]').setAttribute('aria-label',riding?'刹车，停稳后退':'后退');
   $('#pad [data-key="a"]').setAttribute('aria-label',riding?'左转':'左移');
   $('#pad [data-key="d"]').setAttribute('aria-label',riding?'右转':'右移');
   travelHints();
@@ -3219,22 +3320,54 @@ function toggleVehicle(kind){
 function toggleRide(){toggleVehicle('bicycle');}
 function toggleScooter(){toggleVehicle('scooter');}
 
-function advanceMounted(step,maxStride=Infinity){
-  if(step<=.00001)return;
-  const pieces=Math.max(1,Math.ceil(step/maxStride));
-  const distance=step/pieces;
-  const dx=Math.sin(bikeYaw)*distance,dz=-Math.cos(bikeYaw)*distance;
-  for(let i=0;i<pieces;i++){
-    const x=eye.x+dx,z=eye.z+dz;
-    if(!rideClear(x,z,bikeYaw)||!dynamicClear(x,z)||!westCrossing.manualMoveAllowed(x,z)){
-      bikeSpeed=0;
-      return;
-    }
-    eye.x=x;
-    eye.z=z;
-    distanceTravelled+=distance;
-    bikeBob+=distance;
+function updateMountedHUD(){
+  const label=(bikeSpeed<0?'后退 ':'')+Math.round(Math.abs(bikeSpeed)*3.6)+' km/h';
+  if(label!==lastHUD){
+    $('#speed').textContent=label;
+    lastHUD=label;
   }
+}
+
+function accelerateMounted(dt,accel,braking,maxSpeed,back,brake){
+  if(brake){
+    const slowdown=braking*dt;
+    bikeSpeed=bikeSpeed<0?Math.min(0,bikeSpeed+slowdown):Math.max(0,bikeSpeed-slowdown);
+  }else if(back){
+    // Back up at walking pace after the forward brake has brought the bike to a stop.
+    bikeSpeed=Math.max(-1.25,bikeSpeed-2.5*dt);
+  }else if(bikeSpeed<0){
+    bikeSpeed=Math.min(0,bikeSpeed+2.8*dt);
+  }else{
+    bikeSpeed=T.MathUtils.clamp(bikeSpeed+accel*dt,0,maxSpeed);
+  }
+}
+
+function advanceMounted(dt,steering,wheelbase){
+  const speed=bikeSpeed,turnRate=speed*Math.tan(wheelAngle)/wheelbase,startYaw=bikeYaw;
+  if(speed){
+    const travel=speed*dt,pieces=Math.max(1,Math.ceil(Math.abs(travel)/.16));
+    const stride=travel/pieces;
+    for(let i=0;i<pieces;i++){
+      const angle=bikeYaw+turnRate*dt/pieces;
+      const x=eye.x+Math.sin(angle)*stride,z=eye.z-Math.cos(angle)*stride;
+      if(!rideClear(x,z,angle)||!dynamicClear(x,z,eye)||!westCrossing.manualMoveAllowed(x,z)){
+        bikeSpeed=0;
+        break;
+      }
+      eye.x=x;
+      eye.z=z;
+      bikeYaw=angle;
+      distanceTravelled+=Math.abs(stride);
+      bikeBob+=Math.abs(stride);
+    }
+  }
+  // A stopped rider can turn the bike with a foot on the ground, including after contact.
+  if(!bikeSpeed&&steering){
+    const angle=bikeYaw+steering*.95*dt;
+    if(rideClear(eye.x,eye.z,angle))bikeYaw=angle;
+  }
+  yaw+=bikeYaw-startYaw;
+  return turnRate;
 }
 function scooterControls(dt){
   if(insideVisitRoom()){
@@ -3242,30 +3375,26 @@ function scooterControls(dt){
     eye.y=walkFloorAt(eye.x,eye.z)+normalEyeHeight;
     return;
   }
-  const forward=key('w','arrowup'), brake=key('s','arrowdown',' ');
+  const forward=key('w','arrowup'),back=key('s','arrowdown');
+  const brake=key(' ')||back&&(bikeSpeed>0||forward);
   const turn=Number(key('d','arrowright'))-Number(key('a','arrowleft'));
   const wet=typeof busyWeather==='undefined'?0:Math.max(busyWeather.rain||0,(busyWeather.snow||0)*1.18);
-  const speedRatio=bikeSpeed/scooterMaxSpeed;
-  scooterThrottle=T.MathUtils.damp(scooterThrottle,forward&&!brake?1:0,forward&&!brake?4.2:7.1,dt);
-  const motor=forward&&!brake?scooterThrottle*(2.55-1.32*speedRatio)*(1-.17*Math.min(1,wet)):0;
-  const drag=.19+.010*bikeSpeed*bikeSpeed;
-  const decel=brake?(-5.3+Math.min(1,wet)*.93):motor-drag;
-  bikeSpeed=T.MathUtils.clamp(bikeSpeed+decel*dt,0,scooterMaxSpeed);
-  const steerLimit=.55-.29*speedRatio;
+  const speedRatio=Math.abs(bikeSpeed)/scooterMaxSpeed;
+  const driving=forward&&!brake&&bikeSpeed>=0;
+  scooterThrottle=T.MathUtils.damp(scooterThrottle,driving?1:0,driving?4.2:7.1,dt);
+  const motor=driving?scooterThrottle*(2.55-1.32*speedRatio)*(1-.17*Math.min(1,wet)):0;
+  const drag=.19+.48*speedRatio*speedRatio;
+  accelerateMounted(dt,motor-drag,5.3-Math.min(1,wet)*.93,scooterMaxSpeed,back,brake);
+  const steeringSpeed=Math.abs(bikeSpeed)/(25/3.6);
+  const steerLimit=(.55-.29*Math.min(1,steeringSpeed))/Math.max(1,steeringSpeed**2);
   wheelAngle=T.MathUtils.damp(wheelAngle,turn*steerLimit,5.8,dt);
-  const turnRate=bikeSpeed*Math.tan(wheelAngle)/1.26;
-  bikeYaw+=turnRate*dt;
-  yaw+=turnRate*dt;
+  const turnRate=advanceMounted(dt,turn,1.26);
   bikeLean=T.MathUtils.damp(bikeLean,scooterQuietMotion.matches?0:
-    T.MathUtils.clamp(turnRate*bikeSpeed*.022,-.095,.095),5.2,dt);
-  advanceMounted(bikeSpeed*dt,.24);
-  eye.y=walkFloorAt(eye.x,eye.z)+scooterEyeHeight;
+    T.MathUtils.clamp(turnRate*Math.abs(bikeSpeed)*.007,-.032,.032),3.8,dt);
+  const rideHeight=walkFloorAt(eye.x,eye.z)+scooterEyeHeight;
+  eye.y=T.MathUtils.damp(eye.y,rideHeight,6.5,dt);
   poseScooter(brake);
-  const h=Math.round(bikeSpeed*3.6);
-  if(h!==lastHUD){
-    $('#speed').textContent=h+' km/h';
-    lastHUD=h;
-  }
+  updateMountedHUD();
   minimapDirty=true;
 }
 
@@ -3288,7 +3417,7 @@ function initializeScooterVoice(){
 function updateScooterVoice(now){
   if(!scooterVoice)return;
   const running=soundOn&&mode==='walk'&&riding&&rideKind==='scooter'&&!document.hidden&&bikeSpeed>.10;
-  const rpm=65+34*bikeSpeed;
+  const rpm=65+34*Math.max(0,bikeSpeed);
   const strength=running?Math.min(.022,.0009*bikeSpeed+.016*scooterThrottle):0;
   scooterVoice.core.frequency.setTargetAtTime(rpm,now,.11);
   scooterVoice.brushes.frequency.setTargetAtTime(rpm*2.02,now,.13);
@@ -3296,33 +3425,50 @@ function updateScooterVoice(now){
 }
 
 function rideClear(x,z,angle){
+  if(!clear(x,z))return false;
   const halfLength=rideKind==='scooter'?.76:.57, halfWidth=rideKind==='scooter'?.31:.27;
   const dx=Math.sin(angle)*halfLength,dz=-Math.cos(angle)*halfLength;
   const rx=halfWidth*Math.cos(angle),rz=halfWidth*Math.sin(angle);
   return clear(x+dx+rx,z+dz+rz)&&clear(x+dx-rx,z+dz-rz)&&clear(x-dx+rx,z-dz+rz)&&clear(x-dx-rx,z-dz-rz);
 }
-function dynamicClear(x,z){
-  if(busyErrands?.isBlocking(x,z))return false;
-  if(riding&&people.some(p=>!p.townHidden&&(p.x-x)**2+(p.z-z)**2<.48**2))return false;
-  for(const [cx,cz,u,v] of streets.parked){const dx=x-cx,dz=z-cz;if(Math.abs(dx*u+dz*v)<2.31&&Math.abs(-dx*v+dz*u)<1.13)return false}
+function vehicleBlocksMove(x,z,from,cx,cz,u,v,halfLength,halfWidth){
+  const dx=x-cx,dz=z-cz;
+  const depth=Math.min(halfLength-Math.abs(dx*u+dz*v),halfWidth-Math.abs(dx*v-dz*u));
+  if(depth<=0)return false;
+  if(!from)return true;
+  const px=from.x-cx,pz=from.z-cz;
+  const previous=Math.min(halfLength-Math.abs(px*u+pz*v),halfWidth-Math.abs(px*v-pz*u));
+  // Moving traffic can overlap a stopped rider. Allow an outward step from that overlap only.
+  return depth>previous||(depth===previous&&dx*dx+dz*dz<=px*px+pz*pz);
+}
+
+function dynamicClear(x,z,from){
+  if(busyErrands?.isBlocking(x,z,.34,from))return false;
+  if(riding&&people.some(p=>{
+    if(p.townHidden)return false;
+    const distance=(p.x-x)**2+(p.z-z)**2;
+    return distance<.48**2&&(!from||distance<=(p.x-from.x)**2+(p.z-from.z)**2);
+  }))return false;
+  for(const [cx,cz,u,v] of streets.parked){
+    if(vehicleBlocksMove(x,z,from,cx,cz,u,v,2.31,1.13))return false;
+  }
 
   for(const car of nearVehicles(x,z)){
-    const dx=x-car.x,dz=z-car.z,s=Math.sin(car.heading),c=Math.cos(car.heading);
-    if(Math.abs(dx*s+dz*c)<2.35&&Math.abs(dx*c-dz*s)<1.16)return false;
+    if(vehicleBlocksMove(x,z,from,car.x,car.z,Math.sin(car.heading),Math.cos(car.heading),2.35,1.16))return false;
   }
   return true;
 }
 function bicycleControls(dt){
-  const forward=key('w','arrowup'),brake=key('s','arrowdown',' '),turn=Number(key('d','arrowright'))-Number(key('a','arrowleft'));
-  const accel=brake?-4.8:forward?1.65*(1-bikeSpeed/6.8):-(.22+.018*bikeSpeed*bikeSpeed);
-  bikeSpeed=T.MathUtils.clamp(bikeSpeed+accel*dt,0,6.8);
-  wheelAngle=T.MathUtils.damp(wheelAngle,turn*(.53-.034*bikeSpeed),6.4,dt);
-  const turnRate=bikeSpeed*Math.tan(wheelAngle)/1.08;
-  bikeYaw+=turnRate*dt;yaw+=turnRate*dt;
-  bikeLean=T.MathUtils.damp(bikeLean,T.MathUtils.clamp(turnRate*bikeSpeed*.033,-.115,.115),5.2,dt);
-  advanceMounted(bikeSpeed*dt);
+  const forward=key('w','arrowup'),back=key('s','arrowdown');
+  const brake=key(' ')||back&&(bikeSpeed>0||forward);
+  const turn=Number(key('d','arrowright'))-Number(key('a','arrowleft'));
+  const accel=forward?1.65*(1-bikeSpeed/6.8):-(.22+.018*bikeSpeed*bikeSpeed);
+  accelerateMounted(dt,accel,4.8,6.8,back,brake);
+  wheelAngle=T.MathUtils.damp(wheelAngle,turn*(.53-.034*Math.abs(bikeSpeed)),6.4,dt);
+  const turnRate=advanceMounted(dt,turn,1.08);
+  bikeLean=T.MathUtils.damp(bikeLean,T.MathUtils.clamp(turnRate*Math.abs(bikeSpeed)*.033,-.115,.115),5.2,dt);
   if(bikeRig){bikeRig.rotation.y=-wheelAngle*.65;bikeRig.position.y=-.33+.004*Math.sin(bikeBob*4);bikeMount.position.copy(eye);bikeMount.rotation.set(0,-bikeYaw,bikeLean*.60,'YXZ')}
-  const h=Math.round(bikeSpeed*3.6);if(h!==lastHUD){$('#speed').textContent=h+' km/h';lastHUD=h}
+  updateMountedHUD();
   eye.y=1.66;minimapDirty=true;
 }
 // Walking loops lie on unobstructed ground within each school's mapped boundary.
@@ -3687,7 +3833,7 @@ function updateSounds(dt){
     const d=Math.hypot(eye.x-c.x,eye.z-c.z);const s=(.35+c.v/6)/(1+(d/7.5)**2);
     if(s>strength){strength=s;nearest=c}
   }
-  roadGain.gain.setTargetAtTime(Math.min(.25,strength*.32)*(neighborhoodInterior ? .16 : 1),now,.15);rollGain.gain.setTargetAtTime(soundOn&&riding?bikeSpeed*.022:0,now,.18);
+  roadGain.gain.setTargetAtTime(Math.min(.25,strength*.32)*(neighborhoodInterior ? .16 : 1),now,.15);rollGain.gain.setTargetAtTime(soundOn&&riding?Math.abs(bikeSpeed)*.022:0,now,.18);
   if(nearest){roadTone.frequency.setTargetAtTime(49+nearest.v*7,now,.2);roadFilter.frequency.setTargetAtTime((460+strength*920)*(neighborhoodInterior ? .48 : 1),now,.2);if(roadPan.pan){const dx=nearest.x-eye.x,dz=nearest.z-eye.z;roadPan.pan.setTargetAtTime(T.MathUtils.clamp((dx*Math.cos(yaw)+dz*Math.sin(yaw))/Math.max(Math.hypot(dx,dz),1),-1,1),now,.18)}}
 }
 $('#ride').onclick=toggleRide;$('#scooter').onclick=toggleScooter;$('#bell').onclick=pingBell;$('#sound').onclick=toggleAudio;
@@ -4021,7 +4167,7 @@ function moveThroughVisit() {
   const room=nearbyVisit();
   if (!room || !$('#sheet').hidden) return;
   const inside=insideVisitRoom()===room;
-  if (riding && bikeSpeed>.85) {bikeSpeed=0;}
+  if (riding && Math.abs(bikeSpeed)>.85) {bikeSpeed=0;}
   stopTour();
   if (riding) resetTravel();
   pressed.clear();
@@ -5058,17 +5204,36 @@ function makeTownNight(T, scene, lanternPositions, geo) {
   }
 
   function registerMovingCar(material) {
-    material.customProgramCacheKey=()=> 'moving-vehicle-night-shaders';
+    material.customProgramCacheKey=()=> 'street-vehicle-paint-lamps-wheels';
     material.onBeforeCompile=shader=>{
       shader.uniforms.townNight=night;
       shader.vertexShader=shader.vertexShader.replace('#include <common>',
-        '#include <common>\nattribute float movingLamp; varying float movingLampType;')
-        .replace('#include <begin_vertex>','#include <begin_vertex>\nmovingLampType=movingLamp;');
+        `#include <common>
+         attribute vec4 _vehiclefinish;
+         attribute vec4 _vehiclewheel;
+         attribute vec2 vehicleMotion;
+         varying vec4 vehicleFinish;
+         varying float vehicleLamps;`)
+        .replace('#include <color_vertex>',`#include <color_vertex>
+          #if defined(USE_COLOR) && defined(USE_INSTANCING_COLOR)
+            vColor.rgb=mix(color,instanceColor,_vehiclefinish.x);
+          #endif`)
+        .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+          float roll=vehicleMotion.x/max(.15,_vehiclewheel.w)*step(.01,_vehiclewheel.w);
+          mat2 wheelRotation=mat2(cos(roll),sin(roll),-sin(roll),cos(roll));
+          objectNormal.yz=wheelRotation*objectNormal.yz;`)
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+          transformed.yz=wheelRotation*(transformed.yz-_vehiclewheel.yz)+_vehiclewheel.yz;
+          vehicleFinish=_vehiclefinish;
+          vehicleLamps=vehicleMotion.y;`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
-        '#include <common>\nuniform float townNight; varying float movingLampType;')
+        '#include <common>\nuniform float townNight; varying vec4 vehicleFinish; varying float vehicleLamps;')
+        .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vehicleFinish.y;')
+        .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=vehicleFinish.z;')
         .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-          totalEmissiveRadiance+=townNight*(step(1.5,movingLampType)*vec3(1.4,1.24,.92)
-             +step(.5,movingLampType)*(1.-step(1.5,movingLampType))*vec3(.69,.014,.005));`);
+          float headlamp=step(1.5,vehicleFinish.w);
+          totalEmissiveRadiance+=townNight*vehicleLamps*(headlamp*vec3(1.4,1.24,.92)
+             +step(.5,vehicleFinish.w)*(1.-headlamp)*vec3(.69,.014,.005));`);
     };
   }
   const headlamp=new T.SpotLight(0xffe8c9,0,29,.29,.78,2);
@@ -5324,7 +5489,14 @@ function makeTownAtmosphere({scene,renderer,sky,hemi,sun,reflectionFloor,nightLi
 }
 
 let streetImage=null;const economy=new URLSearchParams(location.search).get('quality')==='eco';
-function renderFrame(dt=0){updateTownAtmosphere(dt);animateLiRetouch(dt);animateStreetActivities(dt);if(streetImage)streetImage.render(scene,cam,(mode==='orbit'||economy)?0:frameEMA>.095?.58:1);else renderer.render(scene,cam)}
+function renderFrame(dt=0){
+  updateTownAtmosphere(dt);
+  animateLiRetouch(dt);
+  animateStreetActivities(dt);
+  scooterCockpit?.drawRearView(renderer,cam,economy||frameEMA>.095);
+  if(streetImage)streetImage.render(scene,cam,(mode==='orbit'||economy)?0:frameEMA>.095?.58:1);
+  else renderer.render(scene,cam);
+}
 let simTime=0,renderPeriod=0,frameEMA=.032,qualityTimer=0;
 function render(){
  requestAnimationFrame(render);if(document.hidden)return;
@@ -5366,7 +5538,7 @@ async function boot(){
  installWorldSection(gltf.scene,env);
  /* TOWN_CENTER_BOOT */ busyShopfronts=makeBusyShopfronts(T,scene);busyErrands=makeBusyErrands(T,{scene,geo,streets,cars,people,eye,mode:()=>mode,facing:()=>yaw,
   environment:()=>busyWeather});
-buildSchoolLife();makeHandlebar();scooterCockpit=makePlayerScooter(T,scene,env);streetShadows();makeShoppingProps();makeStreetUmbrellas();initializeMarketSteam();await buildCarBatches(gltf);
+buildSchoolLife();makeHandlebar();scooterCockpit=makePlayerScooter(T,scene,env);streetShadows();makeShoppingProps();makeStreetUmbrellas();initializeMarketSteam();await buildCarBatches(env);
  function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);if(mode==='orbit')dist=fitDistance();if(alive)updateCam();dirty=true}resize();addEventListener('resize',resize);alive=true;choose(new URLSearchParams(location.search).get('view')==='area'||new URLSearchParams(location.search).get('view') in poses?new URLSearchParams(location.search).get('view'):'market-north');const keySign=new URLSearchParams(location.search).get('sign');const picked=keySign&&geo.stores.find(s=>s.signId===keySign);if(picked)selectMerchant(picked);if(sel==='ride'||sel==='southride')toggleRide();const trip=new URLSearchParams(location.search).get('trip');if(trip==='walk'||trip==='ride')startNorth(trip);if(trip==='ring')startRoundWalk();const visitId=new URLSearchParams(location.search).get('visit');if(visitId)visitOpen(visitId,true);else if(!trip&&new URLSearchParams(location.search).get('vehicle')==='scooter')toggleScooter();$('#status').hidden=true;$('#fallback').hidden=true;openLiDeskView(new URLSearchParams(location.search));openSchoolYard(new URLSearchParams(location.search));openActivityView(new URLSearchParams(location.search));document.body.dataset.ready='yes';render();
  sectionLoader.background();
  setTimeout(()=>unpackPeople().then(()=>{dirty=true;document.body.dataset.peopleReady='yes'}).catch(console.warn),150)

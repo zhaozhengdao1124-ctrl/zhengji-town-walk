@@ -1,6 +1,6 @@
 # 郑集镇漫游
 
-从圆盘道北口进入，步行或骑行探索以瑞幸咖啡为中心、半径约 1,200 米的郑集镇。可在网页内调整时刻和天气。按 **B** 切换自行车，按 **G** 切换电动车；电动车 **W** 加油，**A / D** 转向，**S / 空格** 刹车。
+从圆盘道北口进入，步行或骑行探索以瑞幸咖啡为中心、半径约 1,200 米的郑集镇。可在网页内调整时刻和天气。按 **B** 切换自行车，按 **G** 切换电动车。电动车极速 **45 km/h**，两侧后视镜实时显示后方街景。骑行时 **W** 前进，**A / D** 转向，**空格** 刹停。按住 **S** 先刹车，停稳后可缓慢倒推。
 
 [在线从圆盘道北口开始](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?view=market-north&time=17%3A20) · [同机位实机对照](./street-activity-proof.jpg) · [影像与建筑核对](./imagery.html)
 
@@ -9,6 +9,7 @@
 - 建筑轮廓部分来自 [GlobalBuildingAtlas](https://doi.org/10.5194/essd-17-6647-2025)。道路参考 [OpenStreetMap](https://www.openstreetmap.org/copyright) 与百度地图。
 - 地表参考 Copernicus Sentinel-2 数据，店面与街景参考百度地图地点页及街景。路边陈设、人车活动与天气为场景模拟。
 - [Three.js 许可](./LICENSE.txt) · [Microsoft Rocketbox 人物资产许可](./Rocketbox-LICENSE.txt)
+- 街道车辆使用经缩放和网格优化的 CC0 模型。行驶车辆配有转动的车轮及夜间灯光。 [家用轿车](https://tevy.dev/models/family-sedan) · [两厢车](https://tevy.dev/models/hatchback) · [SUV](https://tevy.dev/models/suv) · [MPV](https://tevy.dev/models/family-minivan) · [旅行车](https://tevy.dev/models/estate-car) · [配送厢式车](https://tevy.dev/models/delivery-van) · [平头小货车](https://mint.gg/free-3d-models/compact-pickup-truck)
 
 
 ## 店招与沿街门面
