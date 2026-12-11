@@ -30,3 +30,5 @@
 从顾客区看，咖啡机背板朝向柜台外侧。冲泡位的店员放杯、按键并接咖啡，取餐位的店员装袋递杯。[进入瑞幸吧台](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?visit=luck&spot=counter)
 
 郑集小学校内的一副篮架用于三人半场练习。学生运球、传接、投篮，篮下的同伴接回或捡回球，再传回发起点。球场在白天开放，普通雨天会放慢节奏。开启街声后，走近场边可以听到拍球声。[走到小学篮球场边](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=primary&spot=basketball&time=12%3A02)
+
+[咖啡机员工侧](./scene-views/luckin-espresso-operator.jpg) · [瑞幸双工位实录](./scene-views/luckin-service.mp4) · [雨天球场实机图](./scene-views/primary-basketball-rain.jpg) · [半场篮球实录](./scene-views/primary-basketball.mp4)
