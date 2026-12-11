@@ -19,8 +19,14 @@
 
 ## 校园与人物
 
-白天可在校内步道和操场遇到结伴走动、驻足交谈的学生。四校共安排 104 名模拟学生，人数和活动按漫游场景设计。街面另有 115 款 Microsoft Rocketbox 角色，靠近时分批加载。角色来源与授权见 [来源记录](./rocketbox-v1/source.json) 和 [MIT 许可](./rocketbox-v1/LICENSE.txt)。
+白天可在校内步道和操场遇到结伴走动、驻足交谈的学生。四校的步行和交谈活动共安排 104 名模拟学生，小学另有 3 名学生在半场练球。人数和活动按漫游场景设计。街面另有 115 款 Microsoft Rocketbox 角色，靠近时分批加载。角色来源与授权见 [来源记录](./rocketbox-v1/source.json) 和 [MIT 许可](./rocketbox-v1/LICENSE.txt)。
 
 [郑集小学校内球场](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=primary&time=14%3A10) · [郑集镇中心中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=junior&time=14%3A10) · [郑集中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=senior&time=14%3A10) · [铜北中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=tongbei&time=14%3A10) · [丽芳照相馆修图工位](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?visit=li&spot=desk)
 
 [小学球场实机图](./scene-views/primary-walk.jpg) · [中心中学校内实机图](./scene-views/junior-walk.jpg) · [照相馆肩后实录](./scene-views/li-retouch.mp4)
+
+## 瑞幸吧台与小学篮球场
+
+从顾客区看，咖啡机背板朝向柜台外侧。冲泡位的店员放杯、按键并接咖啡，取餐位的店员装袋递杯。[进入瑞幸吧台](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?visit=luck&spot=counter)
+
+郑集小学校内的一副篮架用于三人半场练习。学生运球、传接、投篮，篮下的同伴接回或捡回球，再传回发起点。球场在白天开放，普通雨天会放慢节奏。开启街声后，走近场边可以听到拍球声。[走到小学篮球场边](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=primary&spot=basketball&time=12%3A02)
