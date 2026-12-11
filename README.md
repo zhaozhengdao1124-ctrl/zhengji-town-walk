@@ -22,3 +22,5 @@
 白天可在校内步道和操场遇到结伴走动、驻足交谈的学生。四校共安排 104 名模拟学生，人数和活动按漫游场景设计。街面另有 115 款 Microsoft Rocketbox 角色，靠近时分批加载。角色来源与授权见 [来源记录](./rocketbox-v1/source.json) 和 [MIT 许可](./rocketbox-v1/LICENSE.txt)。
 
 [郑集小学校内球场](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=primary&time=14%3A10) · [郑集镇中心中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=junior&time=14%3A10) · [郑集中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=senior&time=14%3A10) · [铜北中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=tongbei&time=14%3A10) · [丽芳照相馆修图工位](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?visit=li&spot=desk)
+
+[小学球场实机图](./scene-views/primary-walk.jpg) · [中心中学校内实机图](./scene-views/junior-walk.jpg) · [照相馆肩后实录](./scene-views/li-retouch.mp4)
