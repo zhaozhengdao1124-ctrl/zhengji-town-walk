@@ -16,3 +16,9 @@
 已复核 612 处实体牌，其中 481 处用实拍可辨文字，128 处按经核对的商户名称排版，3 处原字样待核。牌板、文字和图案用三维几何呈现。确认过的门面保留实拍依据，其余按本地类型和尺度重建。
 
 [店招核对与点位](./signs.html) · [实机画面](./solid-signs-proof.jpg) · [逐店核对表](./merchant-inventory.csv) · [模型验收](./sign-geometry-audit.json)
+
+## 校园与人物
+
+白天可在校内步道和操场遇到结伴走动、驻足交谈的学生。四校共安排 104 名模拟学生，人数和活动按漫游场景设计。街面另有 115 款 Microsoft Rocketbox 角色，靠近时分批加载。角色来源与授权见 [来源记录](./rocketbox-v1/source.json) 和 [MIT 许可](./rocketbox-v1/LICENSE.txt)。
+
+[郑集小学校内球场](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=primary&time=14%3A10) · [郑集镇中心中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=junior&time=14%3A10) · [郑集中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=senior&time=14%3A10) · [铜北中学](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?school=tongbei&time=14%3A10) · [丽芳照相馆修图工位](https://zhaozhengdao1124-ctrl.github.io/zhengji-town-walk/?visit=li&spot=desk)
